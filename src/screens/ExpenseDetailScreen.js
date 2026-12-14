@@ -16,16 +16,21 @@ import { getReceiptThumbnail } from '../services/cloudinary';
 
 export default function ExpenseDetailScreen({ route, navigation }) {
   const { id } = route.params;
-  const { expenses, removeExpense } = useExpenses();
+  const { expenses, removeExpense, settings } = useExpenses();
+  const isDark = settings.darkMode;
   const [isFullScreenVisible, setIsFullScreenVisible] = useState(false);
 
   const expense = expenses.find((item) => item.id === id);
 
   if (!expense) {
     return (
-      <View style={styles.container}>
-        <Text style={styles.titulo}>Gasto no encontrado</Text>
-        <Text style={styles.notas}>No existe un gasto con el ID #{id}.</Text>
+      <View style={[styles.container, isDark && styles.containerDark]}>
+        <Text style={[styles.titulo, isDark && styles.textDark]}>
+          Gasto no encontrado
+        </Text>
+        <Text style={[styles.notas, isDark && styles.subtextDark]}>
+          No existe un gasto con el ID #{id}.
+        </Text>
         <Button title="Volver" onPress={() => navigation.goBack()} />
       </View>
     );
@@ -58,24 +63,42 @@ export default function ExpenseDetailScreen({ route, navigation }) {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.titulo}>Detalle del Gasto</Text>
-      <View style={styles.detalleContainer}>
-        <Text style={styles.descripcion}>{expense.title}</Text>
+    <ScrollView
+      contentContainerStyle={[
+        styles.container,
+        isDark && styles.containerDark,
+      ]}
+    >
+      <Text style={[styles.titulo, isDark && styles.textDark]}>
+        Detalle del Gasto
+      </Text>
+      <View
+        style={[
+          styles.detalleContainer,
+          isDark && styles.detalleContainerDark,
+        ]}
+      >
+        <Text style={[styles.descripcion, isDark && styles.textDark]}>
+          {expense.title}
+        </Text>
         <Text style={styles.monto}>
           ${Number(expense.amount).toLocaleString('es-AR')}
         </Text>
-        <Text style={styles.dato}>
+        <Text style={[styles.dato, isDark && styles.datoDark]}>
           Categoría: {meta.icon} {meta.name}
         </Text>
-        <Text style={styles.dato}>Fecha: {formattedDate}</Text>
-        <Text style={styles.notas}>
+        <Text style={[styles.dato, isDark && styles.datoDark]}>
+          Fecha: {formattedDate}
+        </Text>
+        <Text style={[styles.notas, isDark && styles.subtextDark]}>
           Notas: {expense.notes || 'Sin notas adicionales'}
         </Text>
 
         {detailImageUrl && (
           <View style={styles.receiptSection}>
-            <Text style={styles.receiptLabel}>Comprobante adjunto</Text>
+            <Text style={[styles.receiptLabel, isDark && styles.textDark]}>
+              Comprobante adjunto
+            </Text>
             <TouchableOpacity
               activeOpacity={0.85}
               onPress={() => setIsFullScreenVisible(true)}
@@ -85,7 +108,7 @@ export default function ExpenseDetailScreen({ route, navigation }) {
                 style={styles.receiptImage}
                 resizeMode="cover"
               />
-              <Text style={styles.zoomHint}>
+              <Text style={[styles.zoomHint, isDark && styles.subtextDark]}>
                 🔍 Tocá la imagen para verla completa
               </Text>
             </TouchableOpacity>
@@ -134,6 +157,9 @@ const styles = StyleSheet.create({
     padding: 20,
     backgroundColor: '#fffefe',
   },
+  containerDark: {
+    backgroundColor: '#0f172a',
+  },
   titulo: {
     fontSize: 24,
     fontWeight: 'bold',
@@ -148,6 +174,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#e9ecef',
   },
+  detalleContainerDark: {
+    backgroundColor: '#1e293b',
+    borderColor: '#334155',
+  },
   descripcion: {
     fontSize: 20,
     fontWeight: 'bold',
@@ -161,6 +191,9 @@ const styles = StyleSheet.create({
   dato: {
     fontSize: 16,
     color: '#334155',
+  },
+  datoDark: {
+    color: '#cbd5e1',
   },
   notas: {
     fontSize: 15,
@@ -218,5 +251,11 @@ const styles = StyleSheet.create({
   fullScreenImage: {
     width: '100%',
     height: '80%',
+  },
+  textDark: {
+    color: '#f8fafc',
+  },
+  subtextDark: {
+    color: '#94a3b8',
   },
 });

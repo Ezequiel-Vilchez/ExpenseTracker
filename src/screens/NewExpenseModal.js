@@ -34,7 +34,8 @@ async function optimizeImage(uri, width) {
 
 export default function NewExpenseModal() {
   const navigation = useNavigation();
-  const { addExpense } = useExpenses();
+  const { addExpense, settings } = useExpenses();
+  const isDark = settings.darkMode;
 
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
@@ -192,39 +193,58 @@ export default function NewExpenseModal() {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.label}>Nombre del gasto</Text>
+    <ScrollView
+      contentContainerStyle={[
+        styles.container,
+        isDark && styles.containerDark,
+      ]}
+    >
+      <Text style={[styles.label, isDark && styles.textDark]}>
+        Nombre del gasto
+      </Text>
       <TextInput
-        style={styles.input}
+        style={[styles.input, isDark && styles.inputDark]}
         placeholder="Ej. Supermercado"
+        placeholderTextColor={isDark ? '#64748b' : '#94a3b8'}
         value={title}
         onChangeText={setTitle}
         editable={!isBusy}
       />
 
-      <Text style={styles.label}>Monto ($)</Text>
+      <Text style={[styles.label, isDark && styles.textDark]}>Monto ($)</Text>
       <TextInput
-        style={styles.input}
+        style={[styles.input, isDark && styles.inputDark]}
         placeholder="Ej. 25000"
+        placeholderTextColor={isDark ? '#64748b' : '#94a3b8'}
         keyboardType="numeric"
         value={amount}
         onChangeText={setAmount}
         editable={!isBusy}
       />
 
-      <Text style={styles.label}>Categoría</Text>
+      <Text style={[styles.label, isDark && styles.textDark]}>Categoría</Text>
       <View style={styles.categoriesWrapper}>
         {CATEGORIES.map((cat) => {
           const isSelected = category === cat.name;
           return (
             <TouchableOpacity
               key={cat.id}
-              style={[styles.chip, isSelected && styles.chipSelected]}
+              style={[
+                styles.chip,
+                isDark && styles.chipDark,
+                isSelected && styles.chipSelected,
+                isSelected && isDark && styles.chipSelectedDark,
+              ]}
               onPress={() => setCategory(cat.name)}
               disabled={isBusy}
             >
               <Text
-                style={[styles.chipText, isSelected && styles.chipTextSelected]}
+                style={[
+                  styles.chipText,
+                  isDark && styles.chipTextDark,
+                  isSelected && styles.chipTextSelected,
+                  isSelected && isDark && styles.chipTextSelectedDark,
+                ]}
               >
                 {cat.icon} {cat.name}
               </Text>
@@ -233,36 +253,64 @@ export default function NewExpenseModal() {
         })}
       </View>
 
-      <Text style={styles.label}>Notas (opcional)</Text>
+      <Text style={[styles.label, isDark && styles.textDark]}>
+        Notas (opcional)
+      </Text>
       <TextInput
-        style={styles.input}
+        style={[styles.input, isDark && styles.inputDark]}
         placeholder="Ej. Compra semanal"
+        placeholderTextColor={isDark ? '#64748b' : '#94a3b8'}
         value={notes}
         onChangeText={setNotes}
         editable={!isBusy}
       />
 
-      <Text style={styles.label}>Comprobante (opcional)</Text>
+      <Text style={[styles.label, isDark && styles.textDark]}>
+        Comprobante (opcional)
+      </Text>
       {!receiptUri ? (
         <View style={styles.captureButtonsRow}>
           <TouchableOpacity
-            style={styles.captureBtn}
+            style={[styles.captureBtn, isDark && styles.captureBtnDark]}
             onPress={handleTakePhoto}
             disabled={isBusy}
           >
-            <Text style={styles.captureBtnText}>📷 Fotografiar comprobante</Text>
+            <Text
+              style={[
+                styles.captureBtnText,
+                isDark && styles.captureBtnTextDark,
+              ]}
+            >
+              📷 Fotografiar comprobante
+            </Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.captureBtn, styles.galleryBtn]}
+            style={[
+              styles.captureBtn,
+              styles.galleryBtn,
+              isDark && styles.galleryBtnDark,
+            ]}
             onPress={handlePickFromGallery}
             disabled={isBusy}
           >
-            <Text style={styles.galleryBtnText}>🖼️ Elegir de la galería</Text>
+            <Text
+              style={[
+                styles.galleryBtnText,
+                isDark && styles.galleryBtnTextDark,
+              ]}
+            >
+              🖼️ Elegir de la galería
+            </Text>
           </TouchableOpacity>
         </View>
       ) : (
-        <View style={styles.previewContainer}>
+        <View
+          style={[
+            styles.previewContainer,
+            isDark && styles.previewContainerDark,
+          ]}
+        >
           <Image
             source={{ uri: receiptUri }}
             style={styles.previewImage}
@@ -270,19 +318,40 @@ export default function NewExpenseModal() {
           />
           <View style={styles.previewActions}>
             <TouchableOpacity
-              style={styles.previewActionBtn}
+              style={[
+                styles.previewActionBtn,
+                isDark && styles.previewActionBtnDark,
+              ]}
               onPress={handleTakePhoto}
               disabled={isBusy}
             >
-              <Text style={styles.previewActionText}>🔄 Volver a tomar</Text>
+              <Text
+                style={[
+                  styles.previewActionText,
+                  isDark && styles.textDark,
+                ]}
+              >
+                🔄 Volver a tomar
+              </Text>
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={[styles.previewActionBtn, styles.removeBtn]}
+              style={[
+                styles.previewActionBtn,
+                styles.removeBtn,
+                isDark && styles.removeBtnDark,
+              ]}
               onPress={() => setReceiptUri(null)}
               disabled={isBusy}
             >
-              <Text style={styles.removeBtnText}>🗑️ Quitar foto</Text>
+              <Text
+                style={[
+                  styles.removeBtnText,
+                  isDark && styles.removeBtnTextDark,
+                ]}
+              >
+                🗑️ Quitar foto
+              </Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -291,14 +360,18 @@ export default function NewExpenseModal() {
       {isOptimizing && (
         <View style={styles.statusRow}>
           <ActivityIndicator size="small" color="#2ecc71" />
-          <Text style={styles.statusText}>Optimizando imagen...</Text>
+          <Text style={[styles.statusText, isDark && styles.textDark]}>
+            Optimizando imagen...
+          </Text>
         </View>
       )}
 
       {isUploading && (
         <View style={styles.statusRow}>
           <ActivityIndicator size="small" color="#2ecc71" />
-          <Text style={styles.statusText}>Subiendo comprobante...</Text>
+          <Text style={[styles.statusText, isDark && styles.textDark]}>
+            Subiendo comprobante...
+          </Text>
         </View>
       )}
 
@@ -327,6 +400,9 @@ const styles = StyleSheet.create({
     padding: 20,
     backgroundColor: '#fffefe',
   },
+  containerDark: {
+    backgroundColor: '#0f172a',
+  },
   label: {
     fontSize: 15,
     fontWeight: '600',
@@ -341,7 +417,13 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     marginBottom: 16,
     backgroundColor: '#ffffff',
+    color: '#0f172a',
     fontSize: 16,
+  },
+  inputDark: {
+    backgroundColor: '#1e293b',
+    borderColor: '#334155',
+    color: '#f8fafc',
   },
   categoriesWrapper: {
     flexDirection: 'row',
@@ -357,8 +439,16 @@ const styles = StyleSheet.create({
     borderColor: '#cbd5e1',
     backgroundColor: '#f8fafc',
   },
+  chipDark: {
+    backgroundColor: '#1e293b',
+    borderColor: '#334155',
+  },
   chipSelected: {
     backgroundColor: '#dcfce7',
+    borderColor: '#2ecc71',
+  },
+  chipSelectedDark: {
+    backgroundColor: '#14532d',
     borderColor: '#2ecc71',
   },
   chipText: {
@@ -366,8 +456,14 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#334155',
   },
+  chipTextDark: {
+    color: '#cbd5e1',
+  },
   chipTextSelected: {
     color: '#166534',
+  },
+  chipTextSelectedDark: {
+    color: '#86efac',
   },
   captureButtonsRow: {
     gap: 10,
@@ -382,19 +478,33 @@ const styles = StyleSheet.create({
     borderColor: '#93c5fd',
     alignItems: 'center',
   },
+  captureBtnDark: {
+    backgroundColor: '#172554',
+    borderColor: '#1d4ed8',
+  },
   captureBtnText: {
     fontSize: 15,
     fontWeight: '600',
     color: '#1d4ed8',
   },
+  captureBtnTextDark: {
+    color: '#93c5fd',
+  },
   galleryBtn: {
     backgroundColor: '#f8fafc',
     borderColor: '#cbd5e1',
+  },
+  galleryBtnDark: {
+    backgroundColor: '#1e293b',
+    borderColor: '#334155',
   },
   galleryBtnText: {
     fontSize: 15,
     fontWeight: '600',
     color: '#334155',
+  },
+  galleryBtnTextDark: {
+    color: '#e2e8f0',
   },
   previewContainer: {
     marginBottom: 16,
@@ -403,6 +513,10 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: '#cbd5e1',
     backgroundColor: '#f8fafc',
+  },
+  previewContainerDark: {
+    backgroundColor: '#1e293b',
+    borderColor: '#334155',
   },
   previewImage: {
     width: '100%',
@@ -422,6 +536,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#e2e8f0',
     alignItems: 'center',
   },
+  previewActionBtnDark: {
+    backgroundColor: '#334155',
+  },
   previewActionText: {
     fontSize: 14,
     fontWeight: '600',
@@ -430,10 +547,16 @@ const styles = StyleSheet.create({
   removeBtn: {
     backgroundColor: '#fee2e2',
   },
+  removeBtnDark: {
+    backgroundColor: '#7f1d1d',
+  },
   removeBtnText: {
     fontSize: 14,
     fontWeight: '600',
     color: '#991b1b',
+  },
+  removeBtnTextDark: {
+    color: '#fecaca',
   },
   statusRow: {
     flexDirection: 'row',
@@ -450,5 +573,8 @@ const styles = StyleSheet.create({
   actions: {
     gap: 10,
     marginTop: 8,
+  },
+  textDark: {
+    color: '#f8fafc',
   },
 });

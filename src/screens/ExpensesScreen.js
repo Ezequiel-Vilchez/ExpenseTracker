@@ -6,7 +6,8 @@ import { getReceiptThumbnail } from '../services/cloudinary';
 
 export default function ExpensesScreen() {
   const navigation = useNavigation();
-  const { expenses } = useExpenses();
+  const { expenses, settings } = useExpenses();
+  const isDark = settings.darkMode;
 
   const vistaGastos = ({ item }) => {
     const meta = getCategoryMeta(item.category);
@@ -15,7 +16,7 @@ export default function ExpensesScreen() {
       : null;
 
     return (
-      <View style={styles.itemContainer}>
+      <View style={[styles.itemContainer, isDark && styles.itemContainerDark]}>
         {thumbnailUrl && (
           <Image
             source={{ uri: thumbnailUrl }}
@@ -25,8 +26,10 @@ export default function ExpensesScreen() {
         )}
 
         <View style={styles.itemInfo}>
-          <Text style={styles.descripcion}>{item.title}</Text>
-          <Text style={styles.categoria}>
+          <Text style={[styles.descripcion, isDark && styles.textDark]}>
+            {item.title}
+          </Text>
+          <Text style={[styles.categoria, isDark && styles.subtextDark]}>
             {meta.icon} {meta.name} {item.receiptUrl ? '• 📎 Comprobante' : ''}
           </Text>
           <Text style={styles.monto}>
@@ -36,7 +39,7 @@ export default function ExpensesScreen() {
 
         <Button
           title="Ver"
-          color="#2c3e50"
+          color={isDark ? '#334155' : '#2c3e50'}
           onPress={() =>
             navigation.navigate('ExpenseDetail', {
               id: item.id,
@@ -48,8 +51,8 @@ export default function ExpensesScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.titulo}>Mis Gastos</Text>
+    <View style={[styles.container, isDark && styles.containerDark]}>
+      <Text style={[styles.titulo, isDark && styles.textDark]}>Mis Gastos</Text>
 
       <FlatList
         data={expenses}
@@ -57,14 +60,16 @@ export default function ExpensesScreen() {
         renderItem={vistaGastos}
         contentContainerStyle={styles.lista}
         ListEmptyComponent={
-          <Text style={styles.emptyText}>Todavía no registraste gastos</Text>
+          <Text style={[styles.emptyText, isDark && styles.subtextDark]}>
+            Todavía no registraste gastos
+          </Text>
         }
       />
 
       <View style={{ marginBottom: 15 }}>
         <Button
           title="+ Añadir Gasto"
-          color="#2c3e50"
+          color="#2ecc71"
           onPress={() => navigation.navigate('NuevoGasto')}
         />
       </View>
@@ -78,6 +83,9 @@ const styles = StyleSheet.create({
     width: '100%',
     padding: 20,
     backgroundColor: '#fffefe',
+  },
+  containerDark: {
+    backgroundColor: '#0f172a',
   },
   titulo: {
     fontSize: 24,
@@ -108,6 +116,10 @@ const styles = StyleSheet.create({
     borderColor: '#e9ecef',
     gap: 12,
   },
+  itemContainerDark: {
+    backgroundColor: '#1e293b',
+    borderColor: '#334155',
+  },
   thumbnail: {
     width: 54,
     height: 54,
@@ -131,5 +143,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#2ecc71',
     fontWeight: 'bold',
+  },
+  textDark: {
+    color: '#f8fafc',
+  },
+  subtextDark: {
+    color: '#94a3b8',
   },
 });
